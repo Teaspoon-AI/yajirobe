@@ -30,8 +30,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
-      - run: uvx ruff check
-      - run: uv run ty check
+      - name: pre-commit hooks (ruff, ty, file checks)
+        run: uvx pre-commit run --all-files --show-diff-on-failure
 
   package:
     runs-on: ubuntu-latest

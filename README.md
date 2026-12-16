@@ -216,8 +216,8 @@ pre-commit:
 
 ```
 uv sync
+uvx pre-commit install   # ruff, ty, file checks and yajirobe on every commit
 uv run pytest
-uv run yajirobe check
 ```
 
 ## License
