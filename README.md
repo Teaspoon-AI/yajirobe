@@ -36,7 +36,7 @@ yajirobe: failed 1 of 6 checks
 pip install yajirobe        # or: uv tool install yajirobe
 ```
 
-Or run it without installing: `uvx yajirobe profile`. It needs Python 3.10 or
+Or run it without installing: `uvx yajirobe profile`. It needs Python 3.12 or
 newer and git, and has no other dependencies.
 
 ## Getting started

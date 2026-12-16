@@ -9,9 +9,9 @@ description = "Keep function lengths in balance: a length-profile ratchet for Py
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 authors = [{ name = "Teaspoon AI" }]
-dependencies = ["tomli>=1.1; python_version < '3.11'"]
+dependencies = []
 keywords = ["lint", "function length", "code quality", "ratchet", "pre-commit"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -20,8 +20,6 @@ classifiers = [
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
@@ -39,7 +37,7 @@ Changelog = "https://github.com/Teaspoon-AI/yajirobe/blob/main/CHANGELOG.md"
 yajirobe = "yajirobe.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "ty>=1.4", "tomli>=1.1"]
+dev = ["pytest>=8", "ty>=1.4"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -57,7 +55,7 @@ error-on-warning = true
 
 [tool.ruff]
 line-length = 120
-target-version = "py310"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B", "I", "UP"]
