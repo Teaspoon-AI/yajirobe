@@ -1,9 +1,11 @@
 # yajirobe
 
 [![PyPI](https://img.shields.io/pypi/v/yajirobe)](https://pypi.org/project/yajirobe/)
-[![Python versions](https://img.shields.io/pypi/pyversions/yajirobe)](https://pypi.org/project/yajirobe/)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
 [![CI](https://github.com/Teaspoon-AI/yajirobe/actions/workflows/ci.yml/badge.svg)](https://github.com/Teaspoon-AI/yajirobe/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/Teaspoon-AI/yajirobe/blob/main/LICENSE)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://pre-commit.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 *A yajirobē (弥次郎兵衛) is a Japanese balancing toy: a figure that stays upright on one point because its weight is spread just right.*
 
