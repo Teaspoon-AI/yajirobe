@@ -1,0 +1,7 @@
+- id: yajirobe
+  name: yajirobe
+  description: Fail when the spread of function lengths gets worse than on the base branch.
+  entry: yajirobe check
+  language: python
+  types: [python]
+  pass_filenames: false

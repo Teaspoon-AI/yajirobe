@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "yajirobe"
+version = "0.1.0"
+description = "Keep function lengths in balance: a length-profile ratchet for Python codebases"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["tomli>=1.1; python_version < '3.11'"]
+keywords = ["lint", "function length", "code quality", "ratchet", "pre-commit"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.scripts]
+yajirobe = "yajirobe.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.yajirobe]
+bands = [15, 30, 60]
+
+[tool.yajirobe.targets.lines]
+15 = 0.10
+30 = 0.02
+60 = 0.0
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["yajirobe", "conftest"]
