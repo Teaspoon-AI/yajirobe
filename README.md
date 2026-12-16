@@ -161,7 +161,7 @@ with the previous tip instead: `--base "${{ github.event.before }}"`.
 pre-commit:
 
 ```yaml
-- repo: https://github.com/OWNER/yajirobe
+- repo: https://github.com/Teaspoon-AI/yajirobe
   rev: v0.1.0
   hooks:
     - id: yajirobe
