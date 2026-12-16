@@ -114,7 +114,11 @@ def _base_commit(config: Config, base_ref: str | None, ratchet: bool) -> tuple[s
         return None, ("ratchet off: targets act as limits",)
     if not gitbase.in_repo(config.root):
         return None, ("not a git repository: ratchet skipped, targets act as limits",)
-    commit = gitbase.resolve_base(config.root, base_ref or config.base)
+    ref = base_ref or config.base
+    if ref and set(ref) == {"0"}:
+        # CI's "previous commit" on the first push of a branch (github.event.before).
+        return None, ("base is the all-zero commit (a new branch): ratchet skipped, targets act as limits",)
+    commit = gitbase.resolve_base(config.root, ref)
     if commit is None:
         tried = ", ".join(gitbase.DEFAULT_REFS)
         return None, (f"no base branch found (tried {tried}): ratchet skipped, targets act as limits",)

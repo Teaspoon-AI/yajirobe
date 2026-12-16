@@ -77,6 +77,14 @@ def test_base_setting_and_missing_base(project):
         run_check(config, base_ref="nope")
 
 
+def test_all_zero_base_skips_the_ratchet(project):
+    write(project.root, "pkg/b.py", function_source("longer", 30))
+    result = run_check(load_config(project.root), base_ref="0" * 40)
+    assert result.base_commit is None
+    assert "all-zero commit" in result.notices[0]
+    assert result.passed
+
+
 def test_no_base_branch_skips_ratchet_and_targets_become_limits(repo):
     write(repo.root, "yajirobe.toml", "bands = [15]\n[targets.lines]\n15 = 0.1\n")
     write(repo.root, "a.py", function_source("medium", 20))

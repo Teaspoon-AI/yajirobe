@@ -156,7 +156,9 @@ GitHub Actions, on pull requests. The ratchet needs the base branch's history:
 ```
 
 On a push to the default branch the merge-base is `HEAD` itself, so compare
-with the previous tip instead: `--base "${{ github.event.before }}"`.
+with the previous tip instead: `--base "${{ github.event.before }}"`. On
+the first push of a new branch that value is all zeros; yajirobe then skips
+the ratchet with a notice.
 
 pre-commit:
 
