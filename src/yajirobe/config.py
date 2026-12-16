@@ -10,7 +10,7 @@ from typing import Any
 if sys.version_info >= (3, 11):
     import tomllib
 else:  # pragma: no cover
-    import tomli as tomllib
+    import tomli as tomllib  # type: ignore[import-not-found, unused-ignore]
 
 from .measure import COUNT_MODES
 from .paths import matches_any
@@ -57,7 +57,7 @@ def load_config(start: Path, explicit: Path | None = None) -> Config:
     path = explicit.resolve() if explicit else find_config(start.resolve())
     if path is None:
         return Config(root=start.resolve())
-    return from_table(_read_table(path), path)
+    return from_table(read_table(path) or {}, path)
 
 
 def find_config(start: Path) -> Path | None:
@@ -65,19 +65,19 @@ def find_config(start: Path) -> Path | None:
     for directory in (start, *start.parents):
         for name in CONFIG_NAMES:
             candidate = directory / name
-            if candidate.is_file() and _read_table(candidate, required=False) is not None:
+            if candidate.is_file() and read_table(candidate, required=False) is not None:
                 return candidate
     return None
 
 
-def _read_table(path: Path, required: bool = True) -> dict[str, Any] | None:
+def read_table(path: Path, required: bool = True) -> dict[str, Any] | None:
     try:
-        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        data: dict[str, Any] = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError) as exc:
         raise ConfigError(f"{path}: {exc}") from exc
     if path.name != "pyproject.toml":
         return data
-    table = data.get("tool", {}).get("yajirobe")
+    table: dict[str, Any] | None = data.get("tool", {}).get("yajirobe")
     if table is None and required:
         raise ConfigError(f"{path}: no [tool.yajirobe] table")
     return table
@@ -152,7 +152,7 @@ def _fraction(value: Any, name: str) -> float:
 
 
 def _choice(value: Any, choices: tuple[str, ...], name: str) -> str:
-    if value not in choices:
+    if not isinstance(value, str) or value not in choices:
         raise ConfigError(f"{name} must be one of: {', '.join(choices)}")
     return value
 
