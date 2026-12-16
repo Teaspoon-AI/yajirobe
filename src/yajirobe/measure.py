@@ -10,6 +10,7 @@ from collections import Counter
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
+type FunctionNode = ast.FunctionDef | ast.AsyncFunctionDef
 DEFS = (ast.FunctionDef, ast.AsyncFunctionDef)
 SCOPES = (*DEFS, ast.ClassDef)
 COUNT_MODES = ("code", "span")
@@ -90,7 +91,7 @@ def _docstring_lines(tree: ast.Module) -> set[int]:
     for node in ast.walk(tree):
         doc = _docstring_node(node)
         if doc is not None:
-            lines.update(range(doc.lineno, doc.end_lineno + 1))
+            lines.update(range(doc.lineno, _end(doc) + 1))
     return lines
 
 
@@ -98,15 +99,12 @@ def _docstring_node(node: ast.AST) -> ast.Expr | None:
     if not isinstance(node, (ast.Module, *SCOPES)) or not node.body:
         return None
     first = node.body[0]
-    is_doc = (
-        isinstance(first, ast.Expr)
-        and isinstance(first.value, ast.Constant)
-        and isinstance(first.value.value, str)
-    )
-    return first if is_doc else None
+    if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant):
+        return first if isinstance(first.value.value, str) else None
+    return None
 
 
-def _walk_defs(node: ast.AST, prefix: str) -> Iterator[tuple[str, ast.AST]]:
+def _walk_defs(node: ast.AST, prefix: str) -> Iterator[tuple[str, FunctionNode]]:
     """Yield (qualname, node) for every function, outer before inner."""
     for child in ast.iter_child_nodes(node):
         if isinstance(child, SCOPES):
@@ -128,13 +126,13 @@ def _unique(names: Iterable[str]) -> list[str]:
     return out
 
 
-def _body_lines(node: ast.AST, counted: frozenset[int]) -> frozenset[int]:
+def _body_lines(node: FunctionNode, counted: frozenset[int]) -> frozenset[int]:
     """Counted lines from the first body statement to the end of the function."""
     first = node.body[0].lineno
-    return frozenset(n for n in range(first, node.end_lineno + 1) if n in counted)
+    return frozenset(n for n in range(first, _end(node) + 1) if n in counted)
 
 
-def _own_counts(nodes: list[ast.AST], bodies: list[frozenset[int]]) -> list[int]:
+def _own_counts(nodes: list[FunctionNode], bodies: list[frozenset[int]]) -> list[int]:
     """How many of each function's lines no nested function claims."""
     owner: dict[int, int] = {}
     by_extent = sorted(range(len(nodes)), key=lambda i: _extent(nodes[i]), reverse=True)
@@ -144,5 +142,10 @@ def _own_counts(nodes: list[ast.AST], bodies: list[frozenset[int]]) -> list[int]
     return [counts[i] for i in range(len(nodes))]
 
 
-def _extent(node: ast.AST) -> int:
-    return node.end_lineno - node.lineno
+def _extent(node: FunctionNode) -> int:
+    return _end(node) - node.lineno
+
+
+def _end(node: ast.stmt) -> int:
+    """A statement's last line; always set on nodes ast.parse returns."""
+    return node.end_lineno if node.end_lineno is not None else node.lineno

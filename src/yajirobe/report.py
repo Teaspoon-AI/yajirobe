@@ -6,9 +6,11 @@ import json
 import os
 from collections.abc import Sequence
 from dataclasses import asdict
+from typing import Any
 
 from .check import Culprit, Gate, Result, Snapshot
 from .config import Config
+from .measure import Function
 from .profile import band_labels, band_shares
 
 FORMATS = ("text", "github", "json")
@@ -51,10 +53,10 @@ def gate_messages(gate: Gate, tolerance: float) -> list[tuple[str, str]]:
     """(code, message) for each way *gate* failed."""
     subject = _SUBJECT[gate.weighting].format(limit=gate.limit)
     out = []
-    if gate.ratchet_failed:
+    if gate.ratchet_failed and gate.base is not None:
         change = f"rose from {pct(gate.base)} to {pct(gate.share)}"
         out.append(("YJR001", f"{subject} {change} (tolerance {points(tolerance)})"))
-    if gate.target_failed:
+    if gate.target_failed and gate.target is not None:
         out.append(("YJR002", f"{subject} is {pct(gate.share)}, over the target {pct(gate.target)}"))
     return out
 
@@ -116,9 +118,14 @@ def _gate_row(gate: Gate) -> list[str]:
     base = "-" if gate.base is None else pct(gate.base)
     change = "-" if gate.base is None else points(gate.share - gate.base)
     target = "-" if gate.target is None else pct(gate.target)
-    status = [name for name, bad in (("ratchet", gate.ratchet_failed), ("target", gate.target_failed)) if bad]
-    verdict = "FAIL " + "+".join(status) if status else "ok"
-    return [gate.weighting, str(gate.limit), pct(gate.share), base, change, target, verdict]
+    return [gate.weighting, str(gate.limit), pct(gate.share), base, change, target, _status(gate)]
+
+
+def _status(gate: Gate) -> str:
+    failed = [name for name, bad in (("ratchet", gate.ratchet_failed), ("target", gate.target_failed)) if bad]
+    if failed:
+        return "FAIL " + "+".join(failed)
+    return "above target" if gate.over_target else "ok"
 
 
 def table(rows: list[list[str]]) -> list[str]:
@@ -135,7 +142,7 @@ def _cell(text: str, width: int, column: int) -> str:
     return text.ljust(width) if column == 0 else text.rjust(width)
 
 
-def check_json(result: Result) -> dict:
+def check_json(result: Result) -> dict[str, Any]:
     return {
         "passed": result.passed,
         "base_commit": result.base_commit,
@@ -202,11 +209,11 @@ def _band_rows(snapshot: Snapshot, config: Config) -> list[list[str]]:
     return rows
 
 
-def _longest(snapshot: Snapshot, top: int) -> list:
+def _longest(snapshot: Snapshot, top: int) -> list[Function]:
     return sorted(snapshot.functions, key=lambda f: (-f.length, f.path, f.line))[:top]
 
 
-def profile_json(snapshot: Snapshot, config: Config, top: int) -> dict:
+def profile_json(snapshot: Snapshot, config: Config, top: int) -> dict[str, Any]:
     labels = band_labels(config.bands)
     shares = {w: band_shares(snapshot.functions, config.bands, w) for w in config.weights}
     return {

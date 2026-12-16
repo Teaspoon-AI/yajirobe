@@ -9,22 +9,35 @@ description = "Keep function lengths in balance: a length-profile ratchet for Py
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-requires-python = ">=3.10"
-dependencies = ["tomli>=1.1; python_version < '3.11'"]
+requires-python = ">=3.12"
+authors = [{ name = "Teaspoon AI" }]
+dependencies = []
 keywords = ["lint", "function length", "code quality", "ratchet", "pre-commit"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",
     "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Software Development :: Quality Assurance",
+    "Typing :: Typed",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Teaspoon-AI/yajirobe"
+Source = "https://github.com/Teaspoon-AI/yajirobe"
+Issues = "https://github.com/Teaspoon-AI/yajirobe/issues"
+Changelog = "https://github.com/Teaspoon-AI/yajirobe/blob/main/CHANGELOG.md"
 
 [project.scripts]
 yajirobe = "yajirobe.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ty>=1.4"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -37,12 +50,18 @@ bands = [15, 30, 60]
 30 = 0.02
 60 = 0.0
 
+[tool.ty.terminal]
+error-on-warning = true
+
 [tool.ruff]
 line-length = 120
-target-version = "py310"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B", "I", "UP"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["yajirobe", "conftest"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/.github", "/uv.lock"]

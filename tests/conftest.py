@@ -8,7 +8,6 @@ import pytest
 GIT_ENV = {
     "GIT_AUTHOR_NAME": "test", "GIT_AUTHOR_EMAIL": "test@example.invalid",
     "GIT_COMMITTER_NAME": "test", "GIT_COMMITTER_EMAIL": "test@example.invalid",
-    "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull,
 }
 
 
@@ -26,12 +25,15 @@ def function_source(name: str, lines: int) -> str:
 
 
 class Repo:
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, gitconfig: Path):
         self.root = root
+        # An empty file, not os.devnull: the user's and the system's git
+        # settings (autocrlf, default branch, hooks) stay out of the tests.
+        self.env = {**os.environ, **GIT_ENV, "GIT_CONFIG_GLOBAL": str(gitconfig), "GIT_CONFIG_NOSYSTEM": "1"}
         self.git("init", "-q", "-b", "main")
 
     def git(self, *args: str) -> str:
-        env = {**os.environ, **GIT_ENV}
+        env = self.env
         out = subprocess.run(["git", *args], cwd=self.root, env=env, check=True, capture_output=True, text=True)
         return out.stdout.strip()
 
@@ -42,5 +44,7 @@ class Repo:
 
 
 @pytest.fixture
-def repo(tmp_path: Path) -> Repo:
-    return Repo(tmp_path)
+def repo(tmp_path_factory: pytest.TempPathFactory) -> Repo:
+    gitconfig = tmp_path_factory.mktemp("gitconfig") / "empty"
+    gitconfig.write_text("")
+    return Repo(tmp_path_factory.mktemp("repo"), gitconfig)

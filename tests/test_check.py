@@ -1,7 +1,7 @@
 import pytest
 
 from conftest import function_source, write
-from yajirobe.check import _crossed, run_check
+from yajirobe.check import _target_binds, run_check
 from yajirobe.config import load_config
 from yajirobe.gitbase import GitError, parse_batch
 
@@ -85,7 +85,7 @@ def test_all_zero_base_skips_the_ratchet(project):
     assert result.passed
 
 
-def test_no_base_branch_skips_ratchet_and_targets_become_limits(repo):
+def test_no_base_branch_skips_ratchet_and_only_reports_targets(repo):
     write(repo.root, "yajirobe.toml", "bands = [15]\n[targets.lines]\n15 = 0.1\n")
     write(repo.root, "a.py", function_source("medium", 20))
     repo.commit()
@@ -93,10 +93,26 @@ def test_no_base_branch_skips_ratchet_and_targets_become_limits(repo):
     result = run_check(load_config(repo.root))
     assert result.base_commit is None
     assert "no base branch found" in result.notices[0]
+    assert gate(result, "lines", 15).over_target
+    assert result.passed
+
+
+def test_no_ratchet_makes_targets_limits(project):
+    write(project.root, "yajirobe.toml", "bands = [15]\n[targets.lines]\n15 = 0.4\n")
+    result = run_check(load_config(project.root), ratchet=False)
     assert gate(result, "lines", 15).target_failed
+    assert not result.passed
 
 
-def test_outside_git_targets_are_limits(tmp_path):
+def test_target_met_at_base_and_lost_fails(project):
+    write(project.root, "yajirobe.toml", "bands = [15]\ntolerance = 0.5\n[targets.lines]\n15 = 0.55\n")
+    write(project.root, "pkg/b.py", function_source("longer", 30))
+    result = run_check(load_config(project.root))
+    assert gate(result, "lines", 15).target_failed
+    assert not gate(result, "lines", 15).ratchet_failed
+
+
+def test_outside_git_measures_the_walked_tree(tmp_path):
     write(tmp_path, "yajirobe.toml", "bands = [15]\n[targets.functions]\n15 = 0.5\n")
     write(tmp_path, "a.py", function_source("medium", 20) + function_source("short", 3))
     write(tmp_path, ".venv/lib.py", function_source("vendored", 99))
@@ -125,16 +141,16 @@ def test_project_in_a_subdirectory_of_the_repo(repo):
     assert not result.passed
 
 
-@pytest.mark.parametrize("share, was, target, crossed", [
-    (0.3, None, None, False),
-    (0.3, None, 0.2, True),
-    (0.1, None, 0.2, False),
-    (0.3, 0.1, 0.2, True),
-    (0.3, 0.4, 0.2, False),
-    (0.2, 0.1, 0.2, False),
+@pytest.mark.parametrize("was, limits, binds", [
+    (None, False, False),
+    (None, True, True),
+    (0.1, False, True),
+    (0.2, False, True),
+    (0.3, False, False),
+    (0.3, True, False),
 ])
-def test_target_fails_once_met_then_lost(share, was, target, crossed):
-    assert _crossed(share, was, target) is crossed
+def test_target_binds_once_met_or_as_a_limit(was, limits, binds):
+    assert _target_binds(was, 0.2, limits) is binds
 
 
 def test_parse_batch():

@@ -1,5 +1,13 @@
 # yajirobe
 
+[![PyPI](https://img.shields.io/pypi/v/yajirobe)](https://pypi.org/project/yajirobe/)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
+[![CI](https://github.com/Teaspoon-AI/yajirobe/actions/workflows/ci.yml/badge.svg)](https://github.com/Teaspoon-AI/yajirobe/actions/workflows/ci.yml)
+[![yajirobe](https://img.shields.io/github/actions/workflow/status/Teaspoon-AI/yajirobe/yajirobe.yml?branch=main&label=yajirobe)](https://github.com/Teaspoon-AI/yajirobe/actions/workflows/yajirobe.yml)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://pre-commit.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 *A yajirobē (弥次郎兵衛) is a Japanese balancing toy: a figure that stays upright on one point because its weight is spread just right.*
 
 yajirobe keeps a Python codebase's function lengths in balance. It does not
@@ -14,7 +22,7 @@ YJR001 share of function code in functions over 30 lines rose from 27.5% to 27.6
 
 yajirobe: 2630 functions (code lines), base 3f9c2a1b7d04
   weight     over  share   base   change  target        status
-  lines        15  53.4%  53.3%  +0.08pp   50.0%            ok
+  lines        15  53.4%  53.3%  +0.08pp   50.0%  above target
   lines        30  27.6%  27.5%  +0.12pp   20.0%  FAIL ratchet
   lines        60  10.4%  10.4%  -0.02pp       -            ok
   functions    15  16.6%  16.6%  +0.03pp       -            ok
@@ -23,7 +31,26 @@ yajirobe: 2630 functions (code lines), base 3f9c2a1b7d04
 yajirobe: failed 1 of 6 checks
 ```
 
-> Status: alpha. Not yet published to PyPI.
+> Status: alpha. Settings and output may still change before 1.0.
+
+## Install
+
+```
+pip install yajirobe        # or: uv tool install yajirobe
+```
+
+Or run it without installing: `uvx yajirobe profile`. It needs Python 3.12 or
+newer and git, and has no other dependencies.
+
+## Getting started
+
+```
+yajirobe profile     # see how your function lengths are spread today
+yajirobe init        # write yajirobe.toml, with targets just below today's shares
+yajirobe check       # the gate, for pre-commit and CI
+```
+
+`yajirobe init --pyproject` puts the settings in `pyproject.toml` instead.
 
 ## Why a distribution, not a limit
 
@@ -63,7 +90,9 @@ weightings.
   function code in functions over 30 lines". While the codebase is above a
   target, the target is only reported and the ratchet governs. Once the
   codebase meets a target, it fails any change that takes it back over.
-  Without a base to compare with, targets act as plain limits.
+  With `--no-ratchet`, targets act as plain limits. When yajirobe has no
+  base to compare with (not a git repository, no base branch, or the first
+  push of a branch), it skips the ratchet and only reports targets.
 - **Culprits.** When a check fails, yajirobe lists the functions that moved
   into a longer band, or arrived above the first limit, longest first.
 
@@ -71,6 +100,7 @@ weightings.
 
 ```
 yajirobe profile             # how function lengths are spread, and the longest ones
+yajirobe init                # write settings from today's profile (--pyproject, --bands, --force)
 yajirobe check               # the gate: exit 0 passed, 1 failed, 2 error
 yajirobe check --base origin/develop
 yajirobe check --output-format github   # annotations + job summary
@@ -143,6 +173,19 @@ for the innermost function it belongs to.
 Only YJR001 and YJR002 fail the check; YJR100 lines name the functions behind
 a failure.
 
+## Compared with other tools
+
+| Tool | Measures | Fails when |
+|---|---|---|
+| flake8-functions (`CFQ001`) | each function's physical length (default limit 100) | any function is over the limit |
+| ruff / pylint (`PLR0915`) | statements per function (default limit 50) | any function is over the limit |
+| xenon (on radon) | cyclomatic complexity rank per block, per module and on average | any of them is worse than the rank you set |
+| yajirobe | the spread of function lengths across the codebase | the spread got worse than on the base branch |
+
+They combine well: a generous hard limit from one of the others catches a
+runaway function, and yajirobe keeps the overall balance moving the right
+way.
+
 ## In CI and pre-commit
 
 GitHub Actions, on pull requests. The ratchet needs the base branch's history:
@@ -173,8 +216,8 @@ pre-commit:
 
 ```
 uv sync
+uvx pre-commit install   # ruff, ty, file checks and yajirobe on every commit
 uv run pytest
-uv run yajirobe check
 ```
 
 ## License

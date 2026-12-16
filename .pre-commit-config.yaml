@@ -1,0 +1,29 @@
+# Hooks run on every commit here: `uvx pre-commit install` once per clone.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+
+  - repo: https://github.com/astral-sh/ty-pre-commit
+    rev: v1.4.0
+    hooks:
+      - id: ty
+
+  # yajirobe on its own code, from this checkout rather than a release.
+  - repo: local
+    hooks:
+      - id: yajirobe
+        name: yajirobe
+        entry: uv run --quiet yajirobe check
+        language: system
+        types: [python]
+        pass_filenames: false
