@@ -3,6 +3,7 @@
 [![PyPI](https://img.shields.io/pypi/v/yajirobe)](https://pypi.org/project/yajirobe/)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
 [![CI](https://github.com/Teaspoon-AI/yajirobe/actions/workflows/ci.yml/badge.svg)](https://github.com/Teaspoon-AI/yajirobe/actions/workflows/ci.yml)
+[![yajirobe](https://img.shields.io/github/actions/workflow/status/Teaspoon-AI/yajirobe/yajirobe.yml?branch=main&label=yajirobe)](https://github.com/Teaspoon-AI/yajirobe/actions/workflows/yajirobe.yml)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://pre-commit.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)

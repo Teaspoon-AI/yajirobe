@@ -1,0 +1,22 @@
+name: yajirobe
+
+# yajirobe checking its own code; the README badge shows this workflow on main.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  balance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+      - name: Function lengths stay in balance
+        run: uv run yajirobe check --output-format github --base "${{ github.base_ref && format('origin/{0}', github.base_ref) || github.event.before }}"
+      - name: Profile
+        if: always()
+        run: uv run yajirobe profile --top 5

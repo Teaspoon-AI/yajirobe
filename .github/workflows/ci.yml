@@ -29,13 +29,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
       - uses: astral-sh/setup-uv@v6
       - run: uvx ruff check
       - run: uv run ty check
-      - name: yajirobe on itself
-        run: uv run yajirobe check --output-format github --base "${{ github.base_ref && format('origin/{0}', github.base_ref) || github.event.before }}"
 
   package:
     runs-on: ubuntu-latest
